@@ -139,6 +139,7 @@ btn.onclick = async () => {
   form.append('serverId', server);
   form.append('payMethod', payEl.value);
   form.append('initData', tg ? tg.initData : '');
+  form.append('tgUser', tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? JSON.stringify(tg.initDataUnsafe.user) : '');
   form.append('slip', slip);
   try {
     const r = await fetch('https://sincekshop-backend-sincek1.vercel.app/api/order', {method:'POST', body:form});
