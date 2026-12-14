@@ -273,6 +273,13 @@
 <!-- PROFILE -->
 <section class="page" id="page-profile">
   <h2 class="sec">👤 မိမိအကောင့်</h2>
+  <div class="card" id="pfLoginCard">
+    <p style="font-weight:800;margin-bottom:6px">🔐 Login ဝင်ပါ</p>
+    <p class="note">Wallet balance နဲ့ order မှတ်တမ်း ကြည့်ဖို့ Telegram account နဲ့ ဝင်ပါ။ Phone number မလိုပါ။</p>
+    <div id="tgLoginProfile" style="margin:10px 0"></div>
+    <a class="link-btn" href="https://t.me/SinceKDia_Buy_Bot?startapp" target="_blank" rel="noopener">✈️ Telegram App ကနေ ဝင်မယ်</a>
+    <p class="note" id="tgLoginStatusProfile"></p>
+  </div>
   <div class="card">
     <div class="list-item"><span>အမည်</span><b id="pfName">—</b></div>
     <div class="list-item"><span>Telegram</span><b id="pfUser">—</b></div>
@@ -706,6 +713,8 @@ async function loadMe(){
 }
 window.onTelegramAuth = function(user){
   window.tgLoginUser = user;
+  try{ localStorage.setItem('sk_tg_login', JSON.stringify(user)); }catch(e){}
+  $('pfLoginCard').style.display = 'none';
   if(user.username) $('tgUsername').value = user.username;
   $('tgLoginStatus').textContent = '✅ Telegram ဝင်ပြီးပါပြီ: ' + (user.first_name||'')
     + (user.username ? ' (@'+user.username+')' : '');
@@ -720,10 +729,26 @@ loginScript.setAttribute('data-size','large');
 loginScript.setAttribute('data-onauth','onTelegramAuth(user)');
 loginScript.setAttribute('data-request-access','write');
 $('tgLogin').appendChild(loginScript);
+const loginScript2 = document.createElement('script');
+loginScript2.src = 'https://telegram.org/js/telegram-widget.js?22';
+loginScript2.setAttribute('data-telegram-login','SinceKDia_Buy_Bot');
+loginScript2.setAttribute('data-size','large');
+loginScript2.setAttribute('data-onauth','onTelegramAuth(user)');
+loginScript2.setAttribute('data-request-access','write');
+$('tgLoginProfile').appendChild(loginScript2);
+try{
+  const saved = JSON.parse(localStorage.getItem('sk_tg_login') || 'null');
+  if(saved && saved.id && (Date.now()/1000 - Number(saved.auth_date||0)) < 23*3600){
+    window.tgLoginUser = saved;
+    $('pfLoginCard').style.display = 'none';
+    if(saved.username) $('tgUsername').value = saved.username;
+  }
+}catch(e){}
 if(tg && tg.initDataUnsafe && tg.initDataUnsafe.user){
   const u = tg.initDataUnsafe.user;
   if(u.username) $('tgUsername').value = u.username;
   $('loginBox').style.display = 'none';
+  $('pfLoginCard').style.display = 'none';
   $('pfName').textContent = u.first_name || '—';
   $('pfUser').textContent = u.username ? '@'+u.username : String(u.id);
 }
