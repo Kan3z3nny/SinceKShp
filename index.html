@@ -696,7 +696,7 @@ renderGames(); setGame('MLBB'); setPay('wallet'); setTopPay('KBZ Pay'); loadMe()
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) loadMe(); });
 setInterval(()=>{
   if(document.hidden || !state.walletLive) return;
-  if($('page-orders').classList.contains('on')) loadOrders();
+  if($('page-orders').classList.contains('on')){ loadOrders(); loadTopups(); }
   if($('page-wallet').classList.contains('on')){ loadMe(); loadTx(); }
 },3000);
 window.addEventListener('focus',loadMe);
