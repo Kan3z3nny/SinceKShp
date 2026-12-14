@@ -45,7 +45,18 @@
 <label style="margin-left:4px;">၃။ Package ရွေးပါ</label>
 <div class="grid" id="packages"></div>
 
-<p class="note">Order တင်ပြီးရင် Telegram Bot ထဲမှာ<br>ငွေပေးချေဖို့ ဆက်လုပ်ရပါမယ်။<br>ဝယ်ရန် Tele Acc - @since_K</p>
+<div class="card" style="margin-top:18px;">
+  <label>၄။ Payment ရွေးပြီး ငွေလွှဲပါ</label>
+  <select id="payMethod">
+    <option value="KBZ Pay">KBZ Pay</option>
+    <option value="Wave Pay">Wave Pay</option>
+  </select>
+  <p class="note" id="payInfo" style="text-align:left;"></p>
+  <label>၅။ ငွေလွဲ Slip တင်ပါ</label>
+  <input id="slip" type="file" accept="image/*">
+  <img id="slipPreview" style="display:none;width:100%;border-radius:12px;margin-top:12px;">
+</div>
+<p class="note">ဝယ်ရန် Tele Acc - @since_K</p>
 
 <button id="orderBtn" disabled>Package ရွေးပါ</button>
 
@@ -99,18 +110,44 @@ function render() {
 gameEl.onchange = render;
 render();
 
-btn.onclick = () => {
+const PAY_INFO = {
+  'KBZ Pay': 'KBZ Pay\n09690736197\nSoe Yan Naing',
+  'Wave Pay': 'Wave Pay\n09740027247\nSoe Yan Naing'
+};
+const payEl = document.getElementById('payMethod');
+const payInfo = document.getElementById('payInfo');
+function showPay() { payInfo.innerText = PAY_INFO[payEl.value]; }
+payEl.onchange = showPay; showPay();
+document.getElementById('slip').onchange = e => {
+  const f = e.target.files[0];
+  if (f) { const img=document.getElementById('slipPreview'); img.src=URL.createObjectURL(f); img.style.display='block'; }
+};
+
+btn.onclick = async () => {
   const id = document.getElementById('playerId').value.trim();
   const server = document.getElementById('serverId').value.trim();
   if (!id) { alert('Player ID ဖြည့်ပါ'); return; }
   if (gameEl.value === 'MLBB' && !server) { alert('Server ID ဖြည့်ပါ'); return; }
   if (!selected) { alert('Package ရွေးပါ'); return; }
-  const data = JSON.stringify({ game: gameEl.value, item: selected.name, price: selected.price, id, server });
-  if (tg && tg.sendData) {
-    tg.sendData(data);
-  } else {
-    alert('Telegram Bot ထဲက Web Store ခလုတ်ကနေ ဖွင့်ပြီး မှာပေးပါ။');
-    window.location.href = 'https://t.me/SinceKDia_Buy_Bot';
+  const slip = document.getElementById('slip').files[0];
+  if (!slip) { alert('ငွေလွဲ Slip တင်ပါ'); return; }
+  btn.disabled = true; btn.textContent = 'Order တင်နေပါတယ်...';
+  const form = new FormData();
+  form.append('game', gameEl.value);
+  form.append('item', selected.name);
+  form.append('playerId', id);
+  form.append('serverId', server);
+  form.append('payMethod', payEl.value);
+  form.append('initData', tg ? tg.initData : '');
+  form.append('slip', slip);
+  try {
+    const r = await fetch('https://sincekshop-backend-sincek1.vercel.app/api/order', {method:'POST', body:form});
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'Order failed');
+    document.body.innerHTML = '<h1>SINCEK.SHOP</h1><div class="card" style="text-align:center;padding:36px 18px;"><div style="font-size:52px;">✅</div><h2 style="margin:14px 0;">Order ရရှိပါပြီ</h2><p>Order ID: ' + d.orderId + '</p><p class="note">Admin စစ်ဆေးပြီး Telegram ကနေ အကြောင်းကြားပါမယ်။</p></div>';
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Order ထပ်တင်ကြည့်ပါ';
+    alert('Order တင်လို့ မရသေးပါ။ ခဏနေမှ ပြန်စမ်းပါ။');
   }
 };
 </script>
