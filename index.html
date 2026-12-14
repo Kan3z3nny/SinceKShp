@@ -296,6 +296,11 @@ const PAY_INFO = {
 };
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
+function getInitData(){
+  if(tg && tg.initData) return tg.initData;
+  try{ return new URLSearchParams(location.hash.slice(1)).get('tgWebAppData') || ''; }
+  catch(e){ return ''; }
+}
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n).toLocaleString() + ' Ks';
 const esc = v => String(v??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -315,7 +320,7 @@ function go(page){
   if(page==='profile') loadMe();
 }
 function authFields(){
-  return { initData: tg ? tg.initData : '',
+  return { initData: getInitData(),
            tgLogin: window.tgLoginUser ? JSON.stringify(window.tgLoginUser) : '' };
 }
 async function shopApi(action, extra){
@@ -475,8 +480,7 @@ $('orderBtn').onclick = async () => {
         go('orders');
       } else if(d.error === 'insufficient_balance'){
         toast('⚠️ Balance မလုံလောက်ပါ။ Wallet မှာ အရင် ဖြည့်ပါ။'); go('wallet');
-      } else if(meRetries<3){ meRetries++; setTimeout(loadMe,1500); return;
-    } else if(d.error === 'wallet_not_deployed'){
+      } else if(d.error === 'wallet_not_deployed'){
         toast('⚠️ Wallet မဖွင့်ရသေးပါ။ KBZ/Wave slip နဲ့ ဝယ်ပါ။'); setPay('KBZ Pay');
       } else toast('⚠️ ' + (d.error || 'Order တင်လို့ မရပါ'));
     } else {
@@ -487,7 +491,7 @@ $('orderBtn').onclick = async () => {
       form.append('game', state.game); form.append('item', state.selected.name);
       form.append('playerId', id); form.append('serverId', server);
       form.append('payMethod', state.pay);
-      form.append('initData', tg ? tg.initData : '');
+      form.append('initData', getInitData());
       form.append('tgLogin', window.tgLoginUser ? JSON.stringify(window.tgLoginUser) : '');
       form.append('tgUsername', $('tgUsername').value.trim());
       form.append('tgUser', tg && tg.initDataUnsafe && tg.initDataUnsafe.user
@@ -519,7 +523,7 @@ $('topBtn').onclick = async () => {
     const form = new FormData();
     form.append('action','topup'); form.append('amount', amount);
     form.append('payMethod', state.topPay);
-    form.append('initData', tg ? tg.initData : '');
+    form.append('initData', getInitData());
     form.append('tgLogin', window.tgLoginUser ? JSON.stringify(window.tgLoginUser) : '');
     form.append('slip', slip, 'slip.jpg');
     const r = await fetch(API+'/shop', { method:'POST', body:form });
@@ -642,7 +646,7 @@ function setBalance(b){
 }
 let meRetries=0;
 async function loadMe(){
-  const hasAuth = (tg && tg.initData) || window.tgLoginUser;
+  const hasAuth = getInitData() || window.tgLoginUser;
   if(!hasAuth){ $('walletWarn').style.display='none'; return; }
   try{
     const d = await shopApi('me');
@@ -655,10 +659,10 @@ async function loadMe(){
       $('pfSpent').textContent = fmt(d.total_spent);
       $('walletWarn').style.display = 'none';
       loadTx();
-    } else if(d.error === 'wallet_not_deployed'){
+    } else if(meRetries<3){ meRetries++; setTimeout(loadMe,1500); return;
+    } else {
       state.walletLive = false;
-      $('walletWarn').style.display = 'block';
-      $('balNote').textContent = 'Wallet မဖွင့်ရသေးပါ';
+      $('balNote').textContent = 'Login မဝင်သေးပါ (' + (d.error||d.status||'?') + ')';
     }
   }catch(e){
     state.walletLive = false;
