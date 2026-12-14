@@ -129,8 +129,16 @@ btn.onclick = async () => {
   if (!id) { alert('Player ID ဖြည့်ပါ'); return; }
   if (gameEl.value === 'MLBB' && !server) { alert('Server ID ဖြည့်ပါ'); return; }
   if (!selected) { alert('Package ရွေးပါ'); return; }
-  const slip = document.getElementById('slip').files[0];
+  let slip = document.getElementById('slip').files[0];
   if (!slip) { alert('ငွေလွဲ Slip တင်ပါ'); return; }
+  try {
+    const bmp = await createImageBitmap(slip);
+    const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    slip = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.82)) || slip;
+  } catch (e) {}
   btn.disabled = true; btn.textContent = 'Order တင်နေပါတယ်...';
   const form = new FormData();
   form.append('game', gameEl.value);
@@ -140,7 +148,7 @@ btn.onclick = async () => {
   form.append('payMethod', payEl.value);
   form.append('initData', tg ? tg.initData : '');
   form.append('tgUser', tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? JSON.stringify(tg.initDataUnsafe.user) : '');
-  form.append('slip', slip);
+  form.append('slip', slip, 'slip.jpg');
   try {
     const r = await fetch('https://sincekshop-backend-sincek1.vercel.app/api/order', {method:'POST', body:form});
     const d = await r.json();
