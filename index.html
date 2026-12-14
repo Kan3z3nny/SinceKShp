@@ -145,7 +145,7 @@ btn.onclick = async () => {
     const r = await fetch('https://sincekshop-backend-sincek1.vercel.app/api/order', {method:'POST', body:form});
     const d = await r.json();
     if (!d.ok) throw new Error(d.error || 'Order failed');
-    document.body.innerHTML = '<h1>SINCEK.SHOP</h1><div class="card" style="text-align:center;padding:36px 18px;"><div style="font-size:52px;">✅</div><h2 style="margin:14px 0;">Order ရရှိပါပြီ</h2><p>Order ID: ' + d.orderId + '</p><p class="note">Admin စစ်ဆေးပြီး Telegram ကနေ အကြောင်းကြားပါမယ်။</p></div>';
+    document.body.innerHTML = '<h1>SINCEK.SHOP</h1><div class="card" style="text-align:center;padding:36px 18px;"><div style="font-size:52px;">⏳</div><h2 style="margin:14px 0;">Order တင်ပြီးပါပြီ</h2><p>Order ID: ' + d.orderId + '</p><p class="note">Admin စစ်ဆေးနေပါတယ်။ Approve / Reject ကို Telegram Bot ကနေ အကြောင်းကြားပါမယ်။ ခဏစောင့်ပေးပါ။</p></div>';
   } catch (e) {
     btn.disabled = false; btn.textContent = 'Order ထပ်တင်ကြည့်ပါ';
     alert('Order တင်လို့ မရသေးပါ။ ခဏနေမှ ပြန်စမ်းပါ။');
