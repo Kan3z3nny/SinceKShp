@@ -46,7 +46,9 @@
 <div class="grid" id="packages"></div>
 
 <div class="card" style="margin-top:18px;">
-  <label>၄။ Payment ရွေးပြီး ငွေလွှဲပါ</label>
+  <label>Telegram Username (@ မပါဘဲ ရေးပါ)</label>
+  <input id="tgUsername" placeholder="ဥပမာ since_K">
+  <label style="margin-top:14px;">၄။ Payment ရွေးပြီး ငွေလွှဲပါ</label>
   <select id="payMethod">
     <option value="KBZ Pay">KBZ Pay</option>
     <option value="Wave Pay">Wave Pay</option>
@@ -118,6 +120,7 @@ const payEl = document.getElementById('payMethod');
 const payInfo = document.getElementById('payInfo');
 function showPay() { payInfo.innerText = PAY_INFO[payEl.value]; }
 payEl.onchange = showPay; showPay();
+if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username) document.getElementById('tgUsername').value = tg.initDataUnsafe.user.username;
 document.getElementById('slip').onchange = e => {
   const f = e.target.files[0];
   if (f) { const img=document.getElementById('slipPreview'); img.src=URL.createObjectURL(f); img.style.display='block'; }
@@ -147,6 +150,7 @@ btn.onclick = async () => {
   form.append('serverId', server);
   form.append('payMethod', payEl.value);
   form.append('initData', tg ? tg.initData : '');
+  form.append('tgUsername', document.getElementById('tgUsername').value.trim());
   form.append('tgUser', tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? JSON.stringify(tg.initDataUnsafe.user) : '');
   form.append('slip', slip, 'slip.jpg');
   try {
