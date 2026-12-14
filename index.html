@@ -232,7 +232,12 @@
 <!-- ORDERS -->
 <section class="page" id="page-orders">
   <h2 class="sec">📜 Order မှတ်တမ်း</h2>
+  <div class="seg" style="grid-template-columns:1fr 1fr;margin-bottom:13px">
+    <button id="tabBuy" class="on" onclick="setOrderTab('buy')">🛍 ပစ္စည်းဝယ်</button>
+    <button id="tabTop" onclick="setOrderTab('top')">💰 ငွေဖြည့်</button>
+  </div>
   <div class="card" id="orderList"><p class="note">Order မရှိသေးပါ။</p></div>
+  <div class="card" id="topupList" style="display:none"><p class="note">ငွေဖြည့်မှတ်တမ်း မရှိသေးပါ။</p></div>
 </section>
 
 <!-- PROFILE -->
@@ -465,6 +470,28 @@ async function loadTx(){
        <div class="muted">${new Date(t.created_at).toLocaleString()}</div></div>
      <div class="${t.amount>=0?'pos':'neg'}">${t.amount>=0?'+':''}${fmt(t.amount)}</div></div>`).join('')
     : '<p class="note">မှတ်တမ်း မရှိသေးပါ။</p>';
+}
+function setOrderTab(tab){
+  $('tabBuy').classList.toggle('on', tab==='buy');
+  $('tabTop').classList.toggle('on', tab==='top');
+  $('orderList').style.display = tab==='buy' ? '' : 'none';
+  $('topupList').style.display = tab==='top' ? '' : 'none';
+  if(tab==='top') loadTopups();
+}
+async function loadTopups(){
+  if(!state.walletLive){
+    $('topupList').innerHTML = '<p class="note">Wallet စနစ် မဖွင့်ရသေးလို့ ဒီမှာ မှတ်တမ်း မပြနိုင်သေးပါ။</p>';
+    return;
+  }
+  const d = await shopApi('topups');
+  if(!d.ok) return;
+  const st = {pending:'⏳ စောင့်နေပါတယ်', approved:'✅ ဝင်ပါပြီ', rejected:'🚫 ပယ်ချခံရ'};
+  $('topupList').innerHTML = d.topups.length ? d.topups.map(t =>
+    `<div class="list-item"><div><b>💰 Balance ဖြည့်</b>
+       <div class="muted">${esc(t.pay_method||'')} · ${new Date(t.created_at).toLocaleString()}</div></div>
+     <div style="text-align:right"><b class="pos">+${fmt(t.amount)}</b><br>
+       <span class="status">${st[t.status]||esc(t.status)}</span></div></div>`).join('')
+    : '<p class="note">ငွေဖြည့်မှတ်တမ်း မရှိသေးပါ။</p>';
 }
 async function loadOrders(){
   if(!state.walletLive){
