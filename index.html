@@ -106,7 +106,7 @@ btn.onclick = () => {
   if (gameEl.value === 'MLBB' && !server) { alert('Server ID ဖြည့်ပါ'); return; }
   if (!selected) { alert('Package ရွေးပါ'); return; }
   const data = JSON.stringify({ game: gameEl.value, item: selected.name, price: selected.price, id, server });
-  if (tg && tg.initData) {
+  if (tg && tg.sendData) {
     tg.sendData(data);
   } else {
     alert('Telegram Bot ထဲက Web Store ခလုတ်ကနေ ဖွင့်ပြီး မှာပေးပါ။');
