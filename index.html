@@ -135,7 +135,12 @@ loginScript.setAttribute('data-size', 'large');
 loginScript.setAttribute('data-onauth', 'onTelegramAuth(user)');
 loginScript.setAttribute('data-request-access', 'write');
 document.getElementById('tgLogin').appendChild(loginScript);
-if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username) document.getElementById('tgUsername').value = tg.initDataUnsafe.user.username;
+if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+  const u = tg.initDataUnsafe.user;
+  if (u.username) document.getElementById('tgUsername').value = u.username;
+  document.getElementById('tgLogin').style.display = 'none';
+  document.getElementById('tgLoginStatus').textContent = '✅ Telegram auto ဝင်ပြီးပါပြီ: ' + (u.first_name || '') + (u.username ? ' (@' + u.username + ')' : '');
+}
 document.getElementById('slip').onchange = e => {
   const f = e.target.files[0];
   if (f) { const img=document.getElementById('slipPreview'); img.src=URL.createObjectURL(f); img.style.display='block'; }
