@@ -64,11 +64,23 @@
     background:rgba(10,4,28,.85);color:#fff;font-size:16px;outline:none}
   input:focus,select:focus{border-color:#22d3ee}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-  .pkg{background:rgba(30,10,60,.72);border:1px solid rgba(167,139,250,.4);border-radius:15px;
-    padding:16px 7px;text-align:center;cursor:pointer}
-  .pkg .n{font-size:15.5px;font-weight:700}
-  .pkg .p{color:#22d3ee;font-size:15.5px;margin-top:5px;font-weight:800}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .pkg{background:linear-gradient(180deg,rgba(21,8,38,.95),rgba(10,4,28,.95));
+    border:1px solid rgba(34,211,238,.45);border-radius:16px;overflow:hidden;
+    text-align:center;cursor:pointer;box-shadow:0 0 12px rgba(34,211,238,.12)}
+  .pkg .art{height:86px;display:flex;align-items:center;justify-content:center;position:relative;
+    background:radial-gradient(90px 55px at 50% 78%,rgba(34,211,238,.28),transparent 70%),#05020f}
+  .pkg .art .glyph{line-height:1;filter:drop-shadow(0 4px 10px rgba(56,189,248,.65))}
+  .pkg .art .uc{display:inline-block;background:linear-gradient(145deg,#fde68a,#b45309);
+    color:#451a03;font-weight:900;border-radius:7px;padding:4px 8px;margin:1px;
+    transform:rotate(-7deg);box-shadow:0 3px 8px rgba(0,0,0,.55);border:1px solid #fbbf24}
+  .pkg .n{font-size:13.5px;font-weight:700;padding:9px 4px 7px;min-height:34px;
+    display:flex;align-items:center;justify-content:center}
+  .pkg .p{color:#22d3ee;font-size:14.5px;font-weight:900;padding:8px 2px 10px;
+    border-top:1px solid rgba(34,211,238,.25)}
+  .pkg-sec{grid-column:1/-1;border:1px solid rgba(34,211,238,.5);border-radius:14px;
+    padding:13px 15px;font-weight:900;font-size:17px;background:rgba(8,47,73,.35);
+    box-shadow:0 0 12px rgba(34,211,238,.15);margin-top:6px}
   .pkg.sel{border-color:#22d3ee;background:rgba(8,47,73,.8);box-shadow:0 0 0 1px #22d3ee,0 0 16px rgba(34,211,238,.4)}
   .seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
   .seg button{padding:12px 4px;border-radius:12px;border:1px solid rgba(167,139,250,.45);
@@ -345,9 +357,34 @@ function setGame(game){
   $('serverId').style.display = game==='PUBG' ? 'none' : '';
   $('serverNote').style.display = game==='PUBG' ? '' : 'none';
   $('nickBtn').style.display = game==='PUBG' ? 'none' : '';
-  $('orderPkgs').innerHTML = PRICES[game].map(([n,p]) =>
+  const art = (n) => {
+    const num = parseInt((n.match(/\d+/)||[0])[0], 10);
+    if(game==='PUBG'){
+      const c = num>=1800?5:num>=660?4:num>=325?3:num>=180?2:1;
+      return `<span>${'<span class="uc" style="font-size:'+(c>3?12:14)+'px">UC</span>'.repeat(c)}</span>`;
+    }
+    if(/Weekly Pass/.test(n)) return '<span class="glyph" style="font-size:44px">🎫💎</span>';
+    if(/Elite/.test(n)) return '<span class="glyph" style="font-size:44px">⭐💎</span>';
+    if(/Epic/.test(n)) return '<span class="glyph" style="font-size:44px">👑💎</span>';
+    const s = num>=2195?46:num>=706?40:num>=257?34:27;
+    const pile = num>=2195?'💎💎💎':num>=706?'💎💎':'💎';
+    return `<span class="glyph" style="font-size:${s}px">${pile}</span>`;
+  };
+  const card = ([n,p]) =>
     `<div class="pkg" data-name="${n}" onclick="pickPkg(this,'${n.replace(/'/g,"\\'")}',${p})">
-       <div class="n">${n}</div><div class="p">${fmt(p)}</div></div>`).join('');
+       <div class="art">${art(n)}</div><div class="n">${n}</div><div class="p">${fmt(p)}</div></div>`;
+  if(game==='MLBB'){
+    const weekly = PRICES.MLBB.filter(([n])=>/Weekly Pass/.test(n));
+    const other  = PRICES.MLBB.filter(([n])=>/Elite|Epic/.test(n));
+    const dia    = PRICES.MLBB.filter(([n])=>/^Dia /.test(n));
+    $('orderPkgs').innerHTML =
+      '<div class="pkg-sec">🎫 Weekly Pass</div>' + weekly.map(card).join('') +
+      '<div class="pkg-sec">📦 Other Package</div>' + other.map(card).join('') +
+      '<div class="pkg-sec">💎 Diamonds</div>' + dia.map(card).join('');
+  } else {
+    $('orderPkgs').innerHTML =
+      '<div class="pkg-sec">🪙 PUBG UC</div>' + PRICES.PUBG.map(card).join('');
+  }
   updateOrderBtn();
 }
 function pickPkg(el,name,price){
