@@ -629,7 +629,7 @@ async function checkRegion(){
     if(d.ok){
       const dd = d.double_diamond || {};
       const tiers = (dd.tiers||[]).map(t =>
-        `<div class="list-item"><span>💎 ${t.amount} Dia</span>
+        `<div class="list-item"><span>💎 ${esc(String(t.amount))} Dia</span>
          <span class="${t.available?'pos':'neg'}">${t.available?'✅ ရပါတယ်':'🚫 မရပါ'}</span></div>`).join('');
       box.innerHTML =
         `<div class="list-item"><span>👤 Player Name</span><b>${esc(d.player_name||'—')}</b></div>
