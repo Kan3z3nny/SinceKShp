@@ -253,9 +253,10 @@
     <p class="note">Admin က Slip စစ်ပြီး Approve လုပ်ရင် Balance ထဲ ဝင်ပါမယ်။</p>
   </div>
   <h2 class="sec">💰 ငွေဖြည့် Order</h2>
+  <div class="card">
+    <div class="list-item"><span>စုစုပေါင်း ငွေသွင်းမှု</span><b class="pos" id="totalTopup">—</b></div>
+  </div>
   <div class="card" id="topupList"><p class="note">ငွေဖြည့်မှတ်တမ်း မရှိသေးပါ။</p></div>
-  <h2 class="sec">🧾 မှတ်တမ်း</h2>
-  <div class="card" id="txList"><p class="note">မှတ်တမ်း မရှိသေးပါ။</p></div>
 </section>
 
 <!-- ORDERS -->
@@ -271,6 +272,7 @@
     <div class="list-item"><span>အမည်</span><b id="pfName">—</b></div>
     <div class="list-item"><span>Telegram</span><b id="pfUser">—</b></div>
     <div class="list-item"><span>Balance</span><b id="pfBal" style="color:#22d3ee">—</b></div>
+    <div class="list-item"><span>စုစုပေါင်း ငွေသွင်းမှု</span><b id="pfTopup">—</b></div>
     <div class="list-item"><span>စုစုပေါင်း ဝယ်ယူမှု</span><b id="pfSpent">—</b></div>
   </div>
   <a class="link-btn" href="https://t.me/since_K" target="_blank" rel="noopener">📞 Admin ဆက်သွယ်ရန် — @since_K</a>
@@ -338,7 +340,7 @@ function go(page){
     b.classList.toggle('on', b.dataset.page===page));
   window.scrollTo({top:0});
   if(page==='orders'){ loadMe(); loadOrders(); }
-  if(page==='wallet'){ loadMe(); loadTx(); loadTopups(); }
+  if(page==='wallet'){ loadMe(); loadTopups(); }
   if(page==='profile') loadMe();
   if(page==='cart') renderCart();
 }
@@ -683,8 +685,10 @@ async function loadMe(){
       $('pfName').textContent = d.user.first_name || '—';
       $('pfUser').textContent = d.user.username ? '@'+d.user.username : String(d.user.id);
       $('pfSpent').textContent = fmt(d.total_spent);
+      $('pfTopup').textContent = fmt(d.total_topup || 0);
+      $('totalTopup').textContent = fmt(d.total_topup || 0);
       $('walletWarn').style.display = 'none';
-      loadTx(); loadTopups();
+      loadTopups();
     } else if(meRetries<3){ meRetries++; setTimeout(loadMe,1500); return;
     } else {
       state.walletLive = false;
@@ -786,7 +790,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) loadMe()
 setInterval(()=>{
   if(document.hidden || !state.walletLive) return;
   if($('page-orders').classList.contains('on')) loadOrders();
-  if($('page-wallet').classList.contains('on')){ loadMe(); loadTx(); loadTopups(); }
+  if($('page-wallet').classList.contains('on')){ loadMe(); loadTopups(); }
 },3000);
 window.addEventListener('focus',loadMe);
 </script>
