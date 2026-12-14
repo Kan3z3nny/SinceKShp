@@ -252,6 +252,8 @@
     <button class="big-btn" id="topBtn">Balance ဖြည့်မယ်</button>
     <p class="note">Admin က Slip စစ်ပြီး Approve လုပ်ရင် Balance ထဲ ဝင်ပါမယ်။</p>
   </div>
+  <h2 class="sec">💰 ငွေဖြည့် Order</h2>
+  <div class="card" id="topupList"><p class="note">ငွေဖြည့်မှတ်တမ်း မရှိသေးပါ။</p></div>
   <h2 class="sec">🧾 မှတ်တမ်း</h2>
   <div class="card" id="txList"><p class="note">မှတ်တမ်း မရှိသေးပါ။</p></div>
 </section>
@@ -259,12 +261,7 @@
 <!-- ORDERS -->
 <section class="page" id="page-orders">
   <h2 class="sec">📜 Order မှတ်တမ်း</h2>
-  <div class="seg" style="grid-template-columns:1fr 1fr;margin-bottom:13px">
-    <button id="tabBuy" class="on" onclick="setOrderTab('buy')">🛍 ပစ္စည်းဝယ်</button>
-    <button id="tabTop" onclick="setOrderTab('top')">💰 ငွေဖြည့်</button>
-  </div>
   <div class="card" id="orderList"><p class="note">Order မရှိသေးပါ။</p></div>
-  <div class="card" id="topupList" style="display:none"><p class="note">ငွေဖြည့်မှတ်တမ်း မရှိသေးပါ။</p></div>
 </section>
 
 <!-- PROFILE -->
@@ -341,7 +338,7 @@ function go(page){
     b.classList.toggle('on', b.dataset.page===page));
   window.scrollTo({top:0});
   if(page==='orders'){ loadMe(); loadOrders(); }
-  if(page==='wallet'){ loadMe(); loadTx(); }
+  if(page==='wallet'){ loadMe(); loadTx(); loadTopups(); }
   if(page==='profile') loadMe();
   if(page==='cart') renderCart();
 }
@@ -687,7 +684,7 @@ async function loadMe(){
       $('pfUser').textContent = d.user.username ? '@'+d.user.username : String(d.user.id);
       $('pfSpent').textContent = fmt(d.total_spent);
       $('walletWarn').style.display = 'none';
-      loadTx();
+      loadTx(); loadTopups();
     } else if(meRetries<3){ meRetries++; setTimeout(loadMe,1500); return;
     } else {
       state.walletLive = false;
@@ -788,8 +785,8 @@ renderGames(); setGame('MLBB'); setPay('wallet'); setTopPay('KBZ Pay'); loadMe()
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) loadMe(); });
 setInterval(()=>{
   if(document.hidden || !state.walletLive) return;
-  if($('page-orders').classList.contains('on')){ loadOrders(); loadTopups(); }
-  if($('page-wallet').classList.contains('on')){ loadMe(); loadTx(); }
+  if($('page-orders').classList.contains('on')) loadOrders();
+  if($('page-wallet').classList.contains('on')){ loadMe(); loadTx(); loadTopups(); }
 },3000);
 window.addEventListener('focus',loadMe);
 </script>
