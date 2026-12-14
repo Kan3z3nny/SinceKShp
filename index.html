@@ -310,8 +310,9 @@ function go(page){
   document.querySelectorAll('.bottomnav button').forEach(b=>
     b.classList.toggle('on', b.dataset.page===page));
   window.scrollTo({top:0});
-  if(page==='orders') loadOrders();
-  if(page==='wallet') loadTx();
+  if(page==='orders'){ loadMe(); loadOrders(); }
+  if(page==='wallet'){ loadMe(); loadTx(); }
+  if(page==='profile') loadMe();
 }
 function authFields(){
   return { initData: tg ? tg.initData : '',
@@ -474,7 +475,8 @@ $('orderBtn').onclick = async () => {
         go('orders');
       } else if(d.error === 'insufficient_balance'){
         toast('⚠️ Balance မလုံလောက်ပါ။ Wallet မှာ အရင် ဖြည့်ပါ။'); go('wallet');
-      } else if(d.error === 'wallet_not_deployed'){
+      } else if(meRetries<3){ meRetries++; setTimeout(loadMe,1500); return;
+    } else if(d.error === 'wallet_not_deployed'){
         toast('⚠️ Wallet မဖွင့်ရသေးပါ။ KBZ/Wave slip နဲ့ ဝယ်ပါ။'); setPay('KBZ Pay');
       } else toast('⚠️ ' + (d.error || 'Order တင်လို့ မရပါ'));
     } else {
@@ -638,6 +640,7 @@ function setBalance(b){
   $('orderBal').textContent = b==null ? '—' : fmt(b);
   $('pfBal').textContent = b==null ? '—' : fmt(b);
 }
+let meRetries=0;
 async function loadMe(){
   const hasAuth = (tg && tg.initData) || window.tgLoginUser;
   if(!hasAuth){ $('walletWarn').style.display='none'; return; }
@@ -686,6 +689,8 @@ if(tg && tg.initDataUnsafe && tg.initDataUnsafe.user){
   $('pfUser').textContent = u.username ? '@'+u.username : String(u.id);
 }
 renderGames(); setGame('MLBB'); setPay('wallet'); setTopPay('KBZ Pay'); loadMe();
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) loadMe(); });
+window.addEventListener('focus',loadMe);
 </script>
 </body>
 </html>
