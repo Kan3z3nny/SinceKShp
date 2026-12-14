@@ -1,165 +1,118 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="my">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SinceK Shop - Full Web Checkout</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        :root { --bg: #1a0b2e; --accent: #d121ff; --card: #25143d; --primary: #0088cc; }
-        body { font-family: 'Roboto', sans-serif; background: var(--bg); color: white; margin: 0; padding: 20px; text-align: center; }
-        .box { background: var(--card); padding: 20px; border-radius: 15px; border: 1px solid #3b2063; margin-bottom: 20px; text-align: left; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-        .item-card { background: var(--card); border: 1px solid #3b2063; padding: 15px; border-radius: 12px; cursor: pointer; }
-        .item-card.selected { border-color: var(--accent); background: #3b1a5e; }
-        input, select { width: 100%; background: #120821; border: 1px solid #4d2b7d; padding: 12px; border-radius: 8px; color: white; margin-top: 10px; box-sizing: border-box; }
-        .btn { width: 100%; padding: 15px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 20px; }
-        .btn-accent { background: var(--accent); color: white; font-size: 16px; }
-        .payment-info { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; margin-top: 15px; border: 1px dashed var(--accent); }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SinceK Shop</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: #1a0b2e; color: #fff; padding: 20px 16px 110px; }
+  h1 { text-align: center; font-size: 28px; letter-spacing: 1px; margin: 10px 0 20px; }
+  .card { background: #241040; border: 1px solid #4a2a7a; border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+  label { display: block; font-size: 17px; margin: 14px 0 8px; }
+  label:first-child { margin-top: 0; }
+  select, input { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #4a2a7a; background: #170a2b; color: #fff; font-size: 16px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pkg { background: #241040; border: 1px solid #4a2a7a; border-radius: 14px; padding: 18px 8px; text-align: center; cursor: pointer; }
+  .pkg .name { font-size: 17px; }
+  .pkg .price { color: #29c7f5; font-size: 17px; margin-top: 4px; }
+  .pkg.selected { border-color: #29c7f5; background: #2e1a52; box-shadow: 0 0 0 1px #29c7f5; }
+  .note { color: #c9b8e8; font-size: 14px; text-align: center; margin-top: 14px; line-height: 1.5; }
+  #orderBtn { position: fixed; left: 16px; right: 16px; bottom: 18px; padding: 16px; border: none; border-radius: 14px; background: #7b2ff7; color: #fff; font-size: 18px; font-weight: 700; cursor: pointer; }
+  #orderBtn:disabled { background: #4a2a7a; color: #b9a8d9; }
+</style>
 </head>
 <body>
+<h1>SINCEK.SHOP</h1>
 
-<div style="font-size: 24px; font-weight: bold; margin-bottom: 20px;">SINCEK<span>.SHOP</span></div>
+<div class="card">
+  <label>၁။ Game ရွေးပါ</label>
+  <select id="game">
+    <option value="MLBB">Mobile Legends</option>
+    <option value="PUBG">PUBG Mobile</option>
+  </select>
 
-<div class="box">
-    <label>၁။ Game ရွေးပါ</label>
-    <select id="game_select" onchange="renderItems()">
-        <option value="MLBB">Mobile Legends</option>
-        <option value="PUBG">PUBG Mobile</option>
-    </select>
-    
-    <label style="display:block; margin-top:15px;">၂။ Player ID & Server ID ဖြည့်ပါ</label>
-    <div style="display:flex; gap:10px;">
-        <input type="number" id="player_id" placeholder="User ID">
-        <input type="number" id="server_id" placeholder="Server ID">
-    </div>
-    <a href="https://www.malsawmastore.in/gadget/mlregionchecker" target="_blank" style="color:var(--accent); font-size:12px; text-decoration:none; display:block; margin-top:8px;">Check ML Region ➔</a>
+  <label>၂။ Player ID &amp; Server ID ဖြည့်ပါ</label>
+  <div class="row">
+    <input id="playerId" inputmode="numeric" placeholder="User ID">
+    <input id="serverId" inputmode="numeric" placeholder="Server ID">
+  </div>
+  <p class="note">PUBG အတွက် Server ID မလိုပါ။</p>
 </div>
 
-<label style="display:block; text-align:left; margin-bottom:10px;">၃။ Package ရွေးပါ</label>
-<div class="grid" id="items-list"></div>
+<label style="margin-left:4px;">၃။ Package ရွေးပါ</label>
+<div class="grid" id="packages"></div>
 
-<div class="box" style="margin-top:20px;">
-    <label>၄။ Payment ရွေးပြီး Ngwe လွှဲပါ</label>
-    <div class="grid">
-        <div class="item-card" id="pay_kpay" onclick="selectPay('Kpay')">KBZ Pay</div>
-        <div class="item-card" id="pay_wave" onclick="selectPay('Wave')">Wave Pay</div>
-    </div>
-    <div id="payment-details" class="payment-info" style="display:none;"></div>
-    
-    <label style="display:block; margin-top:15px;">၅။ Ngwe လွှဲ Screenshot တင်ပါ</label>
-    <input type="file" id="ss_file" accept="image/*" style="border:none;">
-</div>
+<p class="note">Order တင်ပြီးရင် Telegram Bot ထဲမှာ<br>ငွေပေးချေဖို့ ဆက်လုပ်ရပါမယ်။<br>ဝယ်ရန် Tele Acc - @since_K</p>
 
-<button class="btn btn-accent" id="submit-btn" onclick="submitOrder()">အတည်ပြုပြီး ဝယ်ယူမည် 💎</button>
+<button id="orderBtn" disabled>Package ရွေးပါ</button>
 
 <script>
-    let tg = window.Telegram.WebApp;
-    tg.expand();
-    let selectedItem = null;
-    let selectedMethod = null;
+const PRICES = {
+  MLBB: [
+    ["Weekly Pass 1 week", 8400], ["Dia 86", 6900], ["Dia 172", 14600],
+    ["Dia 257", 21000], ["Dia 343", 27800], ["Dia 514", 41000],
+    ["Dia 600", 48100], ["Dia 706", 56000], ["Dia 878", 70000],
+    ["Dia 1050", 85000], ["Dia 1412", 115000], ["Dia 2195", 175000],
+    ["Dia 3688", 290000], ["Dia 5532", 430000], ["Dia 9288", 700000],
+    ["Weekly Elite Plan", 4800], ["Monthly Epic Plan", 24000]
+  ],
+  PUBG: [
+    ["Uc 60", 5300], ["Uc 180", 15900], ["Uc 325", 25800],
+    ["Uc 385", 31100], ["Uc 660", 52000], ["Uc 720", 57300],
+    ["Uc 985", 77800], ["Uc 1320", 104000], ["Uc 1800", 129000],
+    ["Uc 3850", 250000], ["Uc 8100", 480000]
+  ]
+};
 
-    const prices = {
-        "MLBB": {
-            "Wkp 1": "6700", "Wkp 2": "13400", "Wkp 3": "20100", "Wkp 4": "26800", "Wkp 5": "33500", 
-            "Twlp": "38000", "Dia 50+50": "3800", "Dia 150+150": "11000", "Dia 250+250": "17500", 
-            "Dia 500+500": "35500", "Dia 86": "5400", "Dia 172": "10800", "Dia 257": "16200", 
-            "Dia 343": "21600", "Dia 429": "27000", "Dia 514": "32400", "Dia 600": "37800", 
-            "Dia 706": "43200", "Dia 878": "54000", "Dia 963": "59400", "Dia 1049": "64800", 
-            "Dia 1135": "70200", "Dia 1412": "86400", "Dia 2195": "129600", "Dia 3688": "216000", 
-            "Dia 5532": "324000", "Dia 9288": "535000"
-        },
-        "PUBG": {
-            "Uc 60": "4300", "Uc 180": "12900", "Uc 325": "20800", "Uc 385": "25100", "Uc 660": "41000", 
-            "Uc 720": "45300", "Uc 985": "61800", "Uc 1320": "82000", "Uc 1800": "103000", 
-            "Uc 3850": "193500", "Uc 8100": "365000"
-        }
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+let selected = null;
+const gameEl = document.getElementById('game');
+const grid = document.getElementById('packages');
+const btn = document.getElementById('orderBtn');
+
+function render() {
+  selected = null;
+  grid.innerHTML = '';
+  PRICES[gameEl.value].forEach(([name, price]) => {
+    const d = document.createElement('div');
+    d.className = 'pkg';
+    d.innerHTML = '<div class="name"></div><div class="price"></div>';
+    d.querySelector('.name').textContent = name;
+    d.querySelector('.price').textContent = price.toLocaleString() + ' Ks';
+    d.onclick = () => {
+      document.querySelectorAll('.pkg').forEach(x => x.classList.remove('selected'));
+      d.classList.add('selected');
+      selected = { name, price };
+      btn.disabled = false;
+      btn.textContent = 'Order တင်မယ် - ' + name + ' (' + price.toLocaleString() + ' Ks)';
     };
+    grid.appendChild(d);
+  });
+  btn.disabled = true;
+  btn.textContent = 'Package ရွေးပါ';
+}
+gameEl.onchange = render;
+render();
 
-    const adminPay = {
-        "Kpay": { name: "Thandar Soe", phone: "09982015936" },
-        "Wave": { name: "Soe Yan Naing", phone: "09740027247" }
-    };
-
-    function renderItems() {
-        let game = document.getElementById('game_select').value;
-        let list = document.getElementById('items-list');
-        list.innerHTML = '';
-        for (let name in prices[game]) {
-            let card = document.createElement('div');
-            card.className = 'item-card';
-            card.innerHTML = `<span>${name}</span><br><span style="color:#00d2ff">${prices[game][name]} Ks</span>`;
-            card.onclick = () => {
-                document.querySelectorAll('.item-card').forEach(i => i.classList.remove('selected'));
-                card.classList.add('selected');
-                selectedItem = { name: name, price: prices[game][name] };
-            };
-            list.appendChild(card);
-        }
-    }
-
-    function selectPay(method) {
-        selectedMethod = method;
-        document.getElementById('pay_kpay').classList.remove('selected');
-        document.getElementById('pay_wave').classList.remove('selected');
-        document.getElementById('pay_' + method.toLowerCase()).classList.add('selected');
-        let detail = adminPay[method];
-        document.getElementById('payment-details').style.display = 'block';
-        document.getElementById('payment-details').innerHTML = `<b>Name:</b> ${detail.name}<br><b>Phone:</b> ${detail.phone}`;
-    }
-
-    async function submitOrder() {
-        let fileInput = document.getElementById('ss_file');
-        let pid = document.getElementById('player_id').value;
-        if(!pid || !selectedItem || !selectedMethod || fileInput.files.length === 0) {
-            return tg.showAlert("အချက်အလက်အားလုံး ပြည့်စုံအောင် ဖြည့်ပေးပါဗျာ။");
-        }
-
-        document.getElementById('submit-btn').innerText = "⌛ ခေတ္တစောင့်ပါ...";
-        document.getElementById('submit-btn').disabled = true;
-
-        try {
-            let userId = "Unknown";
-            let firstName = "Unknown";
-            
-            if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-                userId = tg.initDataUnsafe.user.id || "Unknown";
-                firstName = tg.initDataUnsafe.user.first_name || "Unknown";
-            }
-
-            let formData = new FormData();
-            formData.append('photo', fileInput.files[0]);
-            formData.append('user_id', userId);
-            formData.append('user_name', firstName);
-            formData.append('game_id', pid + (document.getElementById('server_id').value ? " (" + document.getElementById('server_id').value + ")" : ""));
-            formData.append('game', document.getElementById('game_select').value);
-            formData.append('item', selectedItem.name);
-            formData.append('price', selectedItem.price);
-            formData.append('method', selectedMethod);
-
-            // ✨ လင့်ခ်ရဲ့ အနောက်ဆုံးမှာ / လေး ပါနေတာ သေချာပါစေဗျာ
-const response = await fetch('https://sincekshop-fa7.xs001.jrnm.app/upload/', { 
-    method: 'POST', 
-    body: formData 
-});
-     if (response.ok) {
-                tg.showAlert("Order တင်ခြင်း အောင်မြင်ပါသည်။ Admin မှ စစ်ဆေးပေးပါလိမ့်မည်။");
-                tg.close();
-            } else {
-                tg.showAlert("ပို့မရဖြစ်နေပါသည်။ ခဏနေမှ ပြန်စမ်းကြည့်ပါ။");
-                document.getElementById('submit-btn').innerText = "အတည်ပြုပြီး ဝယ်ယူမည် 💎";
-                document.getElementById('submit-btn').disabled = false;
-            }
-        } catch (e) {
-            tg.showAlert("Error: " + e.message);
-            document.getElementById('submit-btn').innerText = "အတည်ပြုပြီး ဝယ်ယူမည် 💎";
-            document.getElementById('submit-btn').disabled = false;
-        }
-    }
-    renderItems();
+btn.onclick = () => {
+  const id = document.getElementById('playerId').value.trim();
+  const server = document.getElementById('serverId').value.trim();
+  if (!id) { alert('Player ID ဖြည့်ပါ'); return; }
+  if (gameEl.value === 'MLBB' && !server) { alert('Server ID ဖြည့်ပါ'); return; }
+  if (!selected) { alert('Package ရွေးပါ'); return; }
+  const data = JSON.stringify({ game: gameEl.value, item: selected.name, price: selected.price, id, server });
+  if (tg && tg.initData) {
+    tg.sendData(data);
+  } else {
+    alert('Telegram Bot ထဲက Web Store ခလုတ်ကနေ ဖွင့်ပြီး မှာပေးပါ။');
+    window.location.href = 'https://t.me/SinceKDia_Buy_Bot';
+  }
+};
 </script>
 </body>
 </html>
