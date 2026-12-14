@@ -276,7 +276,8 @@
   <div class="card" id="pfLoginCard">
     <p style="font-weight:800;margin-bottom:6px">🔐 Login ဝင်ပါ</p>
     <p class="note">Wallet balance နဲ့ order မှတ်တမ်း ကြည့်ဖို့ Telegram account နဲ့ ဝင်ပါ။</p>
-    <a class="link-btn" href="https://t.me/SinceKDia_Buy_Bot?startapp" target="_blank" rel="noopener">✈️ Telegram App ကနေ ဝင်မယ် (Phone မလို)</a>
+    <button class="big-btn" onclick="botLogin()">✈️ Telegram နဲ့ ဝင်မယ် (Phone မလို)</button>
+    <p class="note" id="botLoginStatus"></p>
     <p class="note" style="margin-top:10px">Browser မှာပဲ ဝင်ချင်ရင် အောက်က ခလုတ်နှိပ်ပါ။ Telegram က phone number တောင်းနိုင်ပါတယ်။</p>
     <div id="tgLoginProfile" style="margin:10px 0"></div>
     <p class="note" id="tgLoginStatusProfile"></p>
@@ -359,7 +360,35 @@ function go(page){
 }
 function authFields(){
   return { initData: getInitData(),
-           tgLogin: window.tgLoginUser ? JSON.stringify(window.tgLoginUser) : '' };
+           tgLogin: window.tgLoginUser ? JSON.stringify(window.tgLoginUser) : '',
+           session: localStorage.getItem('sk_session') || '' };
+}
+async function botLogin(){
+  const st = $('botLoginStatus');
+  try{
+    st.textContent = 'Login code ယူနေပါတယ်…';
+    const r = await fetch(API+'/login', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action:'start'}) });
+    const d = await r.json();
+    if(!d.ok) throw new Error(d.error||'error');
+    st.textContent = 'Telegram app ပွင့်လာပါမယ်။ Bot မှာ START နှိပ်ပါ။ ပြီးရင် ဒီ page ကို ပြန်လာပါ၊ auto ဝင်ပါမယ်။';
+    window.open('https://t.me/SinceKDia_Buy_Bot?start=login_'+d.code, '_blank');
+    const t0 = Date.now();
+    const iv = setInterval(async () => {
+      if(Date.now()-t0 > 10*60*1000){ clearInterval(iv); st.textContent='Code သက်တမ်းကုန်သွားပါပြီ။ ပြန်နှိပ်ပါ။'; return; }
+      try{
+        const pr = await fetch(API+'/login', { method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({action:'poll', poll:d.poll}) });
+        const pd = await pr.json();
+        if(pd.ok && !pd.pending && pd.session){
+          clearInterval(iv);
+          localStorage.setItem('sk_session', pd.session);
+          $('pfLoginCard').style.display = 'none';
+          loadMe(); loadOrders();
+        }
+      }catch(e){}
+    }, 2000);
+  }catch(e){ st.textContent = 'Login မရပါ။ ခဏနေမှ ပြန်စမ်းပါ။'; }
 }
 async function shopApi(action, extra){
   const r = await fetch(API+'/shop', { method:'POST',
@@ -531,6 +560,7 @@ $('orderBtn').onclick = async () => {
       form.append('payMethod', state.pay);
       form.append('initData', getInitData());
       form.append('tgLogin', window.tgLoginUser ? JSON.stringify(window.tgLoginUser) : '');
+    form.append('session', localStorage.getItem('sk_session') || '');
       form.append('tgUsername', $('tgUsername').value.trim());
       form.append('tgUser', tg && tg.initDataUnsafe && tg.initDataUnsafe.user
         ? JSON.stringify(tg.initDataUnsafe.user) : '');
@@ -563,6 +593,7 @@ $('topBtn').onclick = async () => {
     form.append('payMethod', state.topPay);
     form.append('initData', getInitData());
     form.append('tgLogin', window.tgLoginUser ? JSON.stringify(window.tgLoginUser) : '');
+    form.append('session', localStorage.getItem('sk_session') || '');
     form.append('slip', slip, 'slip.jpg');
     const r = await fetch(API+'/shop', { method:'POST', body:form });
     const d = await r.json().catch(()=>({}));
@@ -687,7 +718,7 @@ function setBalance(b){
 }
 let meRetries=0;
 async function loadMe(){
-  const hasAuth = getInitData() || window.tgLoginUser;
+  const hasAuth = getInitData() || window.tgLoginUser || localStorage.getItem('sk_session');
   if(!hasAuth){ $('walletWarn').style.display='none'; return; }
   try{
     const d = await shopApi('me');
@@ -737,6 +768,7 @@ loginScript2.setAttribute('data-size','large');
 loginScript2.setAttribute('data-onauth','onTelegramAuth(user)');
 loginScript2.setAttribute('data-request-access','write');
 $('tgLoginProfile').appendChild(loginScript2);
+if(localStorage.getItem('sk_session')) $('pfLoginCard').style.display = 'none';
 try{
   const saved = JSON.parse(localStorage.getItem('sk_tg_login') || 'null');
   if(saved && saved.id && (Date.now()/1000 - Number(saved.auth_date||0)) < 23*3600){
