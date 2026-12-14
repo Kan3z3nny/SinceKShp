@@ -46,6 +46,9 @@
 <div class="grid" id="packages"></div>
 
 <div class="card" style="margin-top:18px;">
+  <label>Telegram Account နဲ့ ဝင်ပါ</label>
+  <div id="tgLogin" style="margin:8px 0 14px;"></div>
+  <p class="note" id="tgLoginStatus" style="text-align:left;"></p>
   <label>Telegram Username (@ မပါဘဲ ရေးပါ)</label>
   <input id="tgUsername" placeholder="ဥပမာ since_K">
   <label style="margin-top:14px;">၄။ Payment ရွေးပြီး ငွေလွှဲပါ</label>
@@ -120,6 +123,18 @@ const payEl = document.getElementById('payMethod');
 const payInfo = document.getElementById('payInfo');
 function showPay() { payInfo.innerText = PAY_INFO[payEl.value]; }
 payEl.onchange = showPay; showPay();
+window.onTelegramAuth = function(user) {
+  window.tgLoginUser = user;
+  if (user.username) document.getElementById('tgUsername').value = user.username;
+  document.getElementById('tgLoginStatus').textContent = '✅ Telegram ဝင်ပြီးပါပြီ: ' + (user.first_name || '') + (user.username ? ' (@' + user.username + ')' : '');
+};
+const loginScript = document.createElement('script');
+loginScript.src = 'https://telegram.org/js/telegram-widget.js?22';
+loginScript.setAttribute('data-telegram-login', 'SinceKDia_Buy_Bot');
+loginScript.setAttribute('data-size', 'large');
+loginScript.setAttribute('data-onauth', 'onTelegramAuth(user)');
+loginScript.setAttribute('data-request-access', 'write');
+document.getElementById('tgLogin').appendChild(loginScript);
 if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username) document.getElementById('tgUsername').value = tg.initDataUnsafe.user.username;
 document.getElementById('slip').onchange = e => {
   const f = e.target.files[0];
@@ -150,6 +165,7 @@ btn.onclick = async () => {
   form.append('serverId', server);
   form.append('payMethod', payEl.value);
   form.append('initData', tg ? tg.initData : '');
+  form.append('tgLogin', window.tgLoginUser ? JSON.stringify(window.tgLoginUser) : '');
   form.append('tgUsername', document.getElementById('tgUsername').value.trim());
   form.append('tgUser', tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? JSON.stringify(tg.initDataUnsafe.user) : '');
   form.append('slip', slip, 'slip.jpg');
