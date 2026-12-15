@@ -224,6 +224,13 @@
   <div class="games" id="gameCards"></div>
 
   <div class="sk-trust"><div><div class="i">⚡</div><b>မြန်ဆန်သည်</b><span>Wallet နဲ့ ဝယ်ရင် auto ထည့်ပေးပါတယ်</span></div><div><div class="i">🛡</div><b>ယုံကြည်ရသည်</b><span>Order မှတ်တမ်း ပြန်ကြည့်နိုင်ပါတယ်</span></div><div onclick="window.open('https://t.me/since_K','_blank')" style="cursor:pointer"><div class="i">💬</div><b>Admin Support</b><span>Tele Acc @since_K — နှိပ်ပါ</span></div></div>
+  <p class="note" style="text-align:center">ဝယ်ရန် Tele Acc - @since_K</p>
+</section>
+
+
+<!-- CHECKER PAGE -->
+<section class="page" id="page-checker">
+  <button class="back-btn" onclick="go('home')">← နောက်သို့</button>
   <h2 class="sec">🌍 ML Region / PUBG Name Checker</h2>
   <div class="card">
     <div class="row" style="margin-bottom:10px">
@@ -238,7 +245,6 @@
     <div id="rcResult" style="margin-top:14px"></div>
     <p class="note">Double Diamond ရမရ နဲ့ Region ကို စစ်နိုင်ပါတယ်။</p>
   </div>
-  <p class="note" style="text-align:center">ဝယ်ရန် Tele Acc - @since_K</p>
 </section>
 
 <!-- GAME TOP-UP PAGE -->
@@ -962,9 +968,7 @@ function skDrawer(open){
   if(open){ var b=document.getElementById('balPill'); document.getElementById('drawerBal').textContent = b ? b.textContent : '—'; }
 }
 function skGo(p){ skDrawer(false); go(p); }
-function skChecker(){ skDrawer(false); go('home');
-  setTimeout(function(){ var el=document.getElementById('rcPlayerId');
-    if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); }, 150); }
+function skChecker(){ skDrawer(false); go('checker'); }
 </script>
 </body>
 </html>
