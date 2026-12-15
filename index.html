@@ -172,11 +172,28 @@
   @media(max-width:560px){.banner h1{font-size:32px}.game .art{height:150px}
     .sk-stats b{font-size:14px}.sk-trust{grid-template-columns:1fr 1fr 1fr;gap:8px}
     .sk-trust div{padding:11px 6px}.sk-trust span{display:none}}
+
+  .sk-burger{background:none;border:1px solid rgba(167,139,250,.5);color:#fff;border-radius:10px;
+    width:42px;height:42px;font-size:20px;cursor:pointer;flex:none}
+  .sk-drawer{position:fixed;inset:0;z-index:60;display:none}
+  .sk-drawer.on{display:block}
+  .sk-drawer .bg{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+  .sk-drawer .panel{position:absolute;left:0;top:0;bottom:0;width:min(300px,82vw);
+    background:linear-gradient(180deg,#160838,#0a0420);border-right:1px solid rgba(232,121,249,.45);
+    padding:22px 18px;overflow-y:auto}
+  .sk-drawer h3{margin:0 0 4px;font-size:23px}
+  .sk-drawer .bal{background:rgba(8,47,73,.55);border:1px solid rgba(34,211,238,.45);
+    border-radius:14px;padding:13px;margin:14px 0}
+  .sk-drawer .bal b{color:#22d3ee;font-size:21px;display:block}
+  .sk-drawer button.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;
+    background:none;border:none;color:#e9d5ff;font-size:16.5px;padding:13px 10px;border-radius:12px;cursor:pointer}
+  .sk-drawer button.item:hover{background:rgba(112,26,117,.4)}
 </style>
 </head>
 <body>
 
 <div class="topbar">
+  <button class="sk-burger" onclick="skDrawer(true)">☰</button>
   <div class="logo">SinceK Shop</div>
   <div class="spacer"></div>
   <button class="balance-pill" onclick="go('wallet')">💵 <span id="balPill">—</span></button>
@@ -206,7 +223,7 @@
   <h2 class="sec">🎮 Games</h2>
   <div class="games" id="gameCards"></div>
 
-  <div class="sk-trust"><div><div class="i">⚡</div><b>မြန်ဆန်သည်</b><span>Wallet နဲ့ ဝယ်ရင် auto ထည့်ပေးပါတယ်</span></div><div><div class="i">🛡</div><b>ယုံကြည်ရသည်</b><span>Order မှတ်တမ်း ပြန်ကြည့်နိုင်ပါတယ်</span></div><div><div class="i">💬</div><b>Admin Support</b><span>Tele Acc @since_K</span></div></div>
+  <div class="sk-trust"><div><div class="i">⚡</div><b>မြန်ဆန်သည်</b><span>Wallet နဲ့ ဝယ်ရင် auto ထည့်ပေးပါတယ်</span></div><div><div class="i">🛡</div><b>ယုံကြည်ရသည်</b><span>Order မှတ်တမ်း ပြန်ကြည့်နိုင်ပါတယ်</span></div><div onclick="window.open('https://t.me/since_K','_blank')" style="cursor:pointer"><div class="i">💬</div><b>Admin Support</b><span>Tele Acc @since_K — နှိပ်ပါ</span></div></div>
   <h2 class="sec">🌍 ML Region / PUBG Name Checker</h2>
   <div class="card">
     <div class="row" style="margin-bottom:10px">
@@ -922,6 +939,32 @@ setInterval(()=>{
   if($('page-wallet').classList.contains('on')){ loadMe(); loadTopups(); }
 },3000);
 window.addEventListener('focus',loadMe);
+</script>
+
+<div class="sk-drawer" id="skDrawer">
+  <div class="bg" onclick="skDrawer(false)"></div>
+  <div class="panel">
+    <h3>SinceK Shop</h3>
+    <div class="bal"><span style="color:#a78bca;font-size:13px">Wallet Balance</span><b id="drawerBal">—</b></div>
+    <button class="item" onclick="skGo('home')">🏠 Home</button>
+    <button class="item" onclick="skGo('wallet')">💵 Top Up Balance</button>
+    <button class="item" onclick="skGo('orders')">🧾 Order History</button>
+    <button class="item" onclick="skGo('cart')">🛒 Shopping Cart</button>
+    <button class="item" onclick="skGo('profile')">👤 Profile</button>
+    <button class="item" onclick="skChecker()">🗺 Region / PUBG Checker</button>
+    <button class="item" onclick="window.open('https://t.me/since_K','_blank')">💬 Admin Support</button>
+    <button class="item" onclick="window.open('https://t.me/sinceKstore','_blank')">📢 Telegram Channel</button>
+  </div>
+</div>
+<script>
+function skDrawer(open){
+  document.getElementById('skDrawer').classList.toggle('on', open);
+  if(open){ var b=document.getElementById('balPill'); document.getElementById('drawerBal').textContent = b ? b.textContent : '—'; }
+}
+function skGo(p){ skDrawer(false); go(p); }
+function skChecker(){ skDrawer(false); go('home');
+  setTimeout(function(){ var el=document.getElementById('rcPlayerId');
+    if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); }, 150); }
 </script>
 </body>
 </html>
