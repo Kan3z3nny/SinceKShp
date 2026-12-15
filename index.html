@@ -138,6 +138,40 @@
   img.preview{display:none;width:100%;border-radius:13px;margin-top:11px}
   input[type=file]{width:100%;padding:12px;border-radius:12px;border:1px dashed rgba(167,139,250,.6);
     background:rgba(10,4,28,.85);color:#e9d5ff;font-size:14px}
+
+  /* SinceK shop layout v2 */
+  body{max-width:860px;padding:0 16px 112px}
+  .topbar{padding:16px 4px 14px}
+  .logo{font-size:26px}
+  .banner{padding:34px 26px;border-radius:24px;margin-bottom:16px;
+    background:linear-gradient(115deg,#1e0a45 0%,#701a75 52%,#083344 100%)}
+  .banner:after{content:"💎";position:absolute;right:18px;top:8px;font-size:110px;opacity:.16;transform:rotate(12deg)}
+  .banner h1{font-size:40px;position:relative;z-index:1}
+  .banner p{font-size:16px;position:relative;z-index:1}
+  .banner .badges{position:relative;z-index:1}
+  .sk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px;position:relative;z-index:1}
+  .sk-stats div{background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:11px;text-align:center}
+  .sk-stats b{display:block;font-size:17px;color:#22d3ee}
+  .sk-stats span{font-size:12px;color:#f5d0fe}
+  h2.sec{font-size:21px;display:flex;align-items:center;gap:9px;margin:22px 2px 13px}
+  h2.sec:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(232,121,249,.55),transparent)}
+  .games{gap:16px}
+  .game{border-radius:20px;transition:transform .15s,box-shadow .15s}
+  .game:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(112,26,117,.5)}
+  .game .art{height:190px}
+  .game .body{padding:15px}
+  .game .name{font-size:18px}
+  .topup-btn{padding:13px;font-size:16px;border-radius:13px}
+  .sk-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:18px 0 4px}
+  .sk-trust div{background:rgba(30,10,60,.72);border:1px solid rgba(167,139,250,.35);border-radius:16px;padding:15px 11px;text-align:center}
+  .sk-trust .i{font-size:25px}
+  .sk-trust b{display:block;margin:6px 0 3px;font-size:14.5px}
+  .sk-trust span{font-size:12.5px;color:#c4b5fd;line-height:1.5}
+  .card{border-radius:20px}
+  .pkg .art{height:96px}
+  @media(max-width:560px){.banner h1{font-size:32px}.game .art{height:150px}
+    .sk-stats b{font-size:14px}.sk-trust{grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .sk-trust div{padding:11px 6px}.sk-trust span{display:none}}
 </style>
 </head>
 <body>
@@ -159,6 +193,7 @@
     <h1><span class="a">GAME TOP-UP</span><br><span class="b">SINCEK SHOP</span></h1>
     <p>Mobile Legends Dia / Weekly Pass နဲ့ PUBG UC ကို<br>မြန်မြန်ဆန်ဆန် ထည့်ပေးပါတယ် 💎</p>
     <div class="badges"><span>⚡ မြန်ဆန်</span><span>🛡 ယုံကြည်ရ</span><span>💳 KBZPay / WavePay</span></div>
+    <div class="sk-stats sk-shop-v2"><div><b>MLBB Dia</b><span>4,800 Ks မှ စသည်</span></div><div><b>PUBG UC</b><span>5,300 Ks မှ စသည်</span></div><div><b>Wallet</b><span>Auto ထည့်ပေးသည်</span></div></div>
   </div>
   <div class="announce"><div>📢 SinceK Shop မှ ကြိုဆိုပါတယ် — ဝယ်ရန် Tele Acc @since_K · Channel @sinceKstore 📢</div></div>
   <div class="search"><input id="search" type="text" placeholder="🔍 Search games / packages..."></div>
@@ -168,8 +203,10 @@
     <button class="pill" data-cat="PUBG">PUBG</button>
     <button class="pill" data-cat="WALLET">Wallet</button>
   </div>
+  <h2 class="sec">🎮 Games</h2>
   <div class="games" id="gameCards"></div>
 
+  <div class="sk-trust"><div><div class="i">⚡</div><b>မြန်ဆန်သည်</b><span>Wallet နဲ့ ဝယ်ရင် auto ထည့်ပေးပါတယ်</span></div><div><div class="i">🛡</div><b>ယုံကြည်ရသည်</b><span>Order မှတ်တမ်း ပြန်ကြည့်နိုင်ပါတယ်</span></div><div><div class="i">💬</div><b>Admin Support</b><span>Tele Acc @since_K</span></div></div>
   <h2 class="sec">🌍 ML Region / PUBG Name Checker</h2>
   <div class="card">
     <div class="row" style="margin-bottom:10px">
