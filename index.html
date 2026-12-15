@@ -170,8 +170,12 @@
   </div>
   <div class="games" id="gameCards"></div>
 
-  <h2 class="sec">🌍 ML Region Checker</h2>
+  <h2 class="sec">🌍 ML Region / PUBG Name Checker</h2>
   <div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <button class="pill on" id="rcGameMl" onclick="rcGame('mlbb')">Mobile Legends</button>
+      <button class="pill" id="rcGamePubg" onclick="rcGame('pubg')">PUBG</button>
+    </div>
     <div class="row">
       <input id="rcPlayerId" inputmode="numeric" placeholder="Player ID">
       <input id="rcZoneId" inputmode="numeric" placeholder="Zone ID">
@@ -664,9 +668,34 @@ async function regionApi(playerId, zoneId){
     body: JSON.stringify({ playerId, zoneId }) });
   return { status:r.status, ...(await r.json().catch(()=>({ok:false}))) };
 }
+let rcGameSel = 'mlbb';
+function rcGame(g){
+  rcGameSel = g;
+  $('rcGameMl').classList.toggle('on', g==='mlbb');
+  $('rcGamePubg').classList.toggle('on', g==='pubg');
+  $('rcZoneId').style.display = g==='pubg' ? 'none' : '';
+  $('rcBtn').textContent = g==='pubg' ? 'PUBG Name စစ်မယ်' : 'Region စစ်မယ်';
+  $('rcResult').innerHTML = '';
+}
 async function checkRegion(){
   const pid = $('rcPlayerId').value.trim(), zid = $('rcZoneId').value.trim();
   const box = $('rcResult');
+  if(rcGameSel === 'pubg'){
+    if(!pid){ box.innerHTML = '<p class="note">PUBG Player ID ဖြည့်ပါ။</p>'; return; }
+    box.innerHTML = '<p class="note">စစ်နေပါတယ်...</p>';
+    $('rcBtn').disabled = true;
+    try{
+      const r = await fetch(API+'/region', { method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ game:'pubg', playerId: pid }) });
+      const d = await r.json().catch(()=>({ok:false}));
+      box.innerHTML = d.ok
+        ? `<div class="list-item"><span>🎮 PUBG Name</span><b>${esc(d.player_name||'—')}</b></div>`
+        : '<p class="note">⚠️ ' + esc(d.error || 'စစ်လို့ မရပါ') + '</p>';
+    }catch(e){ box.innerHTML = '<p class="note">⚠️ စစ်လို့ မရသေးပါ။ ခဏနေမှ ပြန်စမ်းပါ။</p>'; }
+    finally{ $('rcBtn').disabled = false; }
+    return;
+  }
   if(!pid || !zid){ box.innerHTML = '<p class="note">Player ID နဲ့ Zone ID ဖြည့်ပါ။</p>'; return; }
   box.innerHTML = '<p class="note">စစ်နေပါတယ်...</p>';
   $('rcBtn').disabled = true;
